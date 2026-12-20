@@ -1,0 +1,12 @@
+.env
+**/.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+backend/var/
+*.log
+/rules/环境支持与软硬件资源.md

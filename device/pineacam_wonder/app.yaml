@@ -1,0 +1,9 @@
+id: wonder_capture
+name: Wonder Capture
+name[zh]: Wonder 观察上传
+version: 0.1.0
+author: Wonder
+desc: Capture an image, ask MAP for a recognition name, and upload it to Wonder.
+files:
+  - main.py
+  - config.py

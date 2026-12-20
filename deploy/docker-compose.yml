@@ -1,0 +1,62 @@
+services:
+  api:
+    build:
+      context: ../backend
+    env_file:
+      - ../backend/.env
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --no-access-log
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../backend/app:/app/app
+      - wonder_media:/app/var/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  worker:
+    build:
+      context: ../backend
+    env_file:
+      - ../backend/.env
+    command: celery -A app.workers.celery_app:celery_app worker --loglevel=INFO
+    volumes:
+      - ../backend/app:/app/app
+      - wonder_media:/app/var/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: wonder
+      POSTGRES_USER: wonder
+      POSTGRES_PASSWORD: wonder-dev-password
+    ports:
+      - "5432:5432"
+    volumes:
+      - wonder_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wonder -d wonder"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  wonder_postgres:
+  wonder_media:
